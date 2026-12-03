@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commentary Compare — The Christian Library</title>
+<meta name="description" content="Compare classic Christian commentaries side by side on any Bible passage — verse by verse, free from The Christian Library.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Commentary Compare — The Christian Library
+   Palette and type mirror thechristianlibrary.in theme. */
+:root {
+  --bg: #FAF7F2;
+  --paper: #FFFDF9;
+  --ink: #231D18;
+  --muted: #786C60;
+  --line: #E7DCCB;
+  --line-strong: #CFC2AE;
+  --gold: #9A783A;
+  --gold-dark: #7A5C26;
+  --gold-soft: #F1EAE0;
+  --f-head: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --f-body: "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(35, 29, 24, .05), 0 6px 20px rgba(35, 29, 24, .05);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+a { color: var(--gold-dark); }
+
+/* ---------- header ---------- */
+.head { text-align: center; padding: 2.2rem 1rem 1.1rem; }
+.brand {
+  display: inline-block;
+  font-family: var(--f-body);
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: .35rem;
+  margin-bottom: .9rem;
+}
+.head h1 {
+  font-family: var(--f-head);
+  font-weight: 600;
+  font-size: clamp(2rem, 4.5vw, 2.9rem);
+  margin: 0 0 .35rem;
+}
+.tagline { margin: 0 auto; max-width: 46rem; color: var(--muted); font-size: 1.02rem; }
+
+/* ---------- controls ---------- */
+.controls {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .8rem 1rem;
+  align-items: flex-end;
+  padding: .85rem 1rem;
+  margin: 1rem auto 0;
+  max-width: 1400px;
+  background: rgba(250, 247, 242, .96);
+  backdrop-filter: blur(6px);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.field { display: flex; flex-direction: column; gap: .25rem; min-width: 9.5rem; }
+.field label {
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+select {
+  font-family: var(--f-body);
+  font-size: .95rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: .5rem .6rem;
+  min-height: 40px;
+}
+select:focus-visible, .btn:focus-visible, .chip:focus-visible,
+.verse:focus-visible, .vlabel:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.btn {
+  font-family: var(--f-body);
+  font-size: .9rem;
+  font-weight: 600;
+  min-height: 40px;
+  padding: .45rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--gold); color: var(--gold-dark); }
+
+/* ---------- commentary chips ---------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  max-width: 1400px;
+  margin: .9rem auto 0;
+  padding: 0 1rem;
+}
+.chip {
+  font-family: var(--f-body);
+  font-size: .86rem;
+  font-weight: 600;
+  padding: .38rem .8rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all .15s ease;
+}
+.chip[aria-pressed="true"] {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--paper);
+}
+.chip[aria-pressed="true"]:hover { background: var(--gold-dark); }
+.chip.no-data { opacity: .5; border-style: dashed; }
+.chip.no-data[aria-pressed="true"] { background: var(--line-strong); border-color: var(--line-strong); color: #fff; }
+
+.status {
+  max-width: 1400px;
+  margin: .6rem auto 0;
+  padding: 0 1rem;
+  min-height: 1.2em;
+  font-size: .9rem;
+  color: var(--muted);
+}
+
+/* ---------- layout ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 330px) 1fr;
+  gap: 1rem;
+  max-width: 1400px;
+  margin: .4rem auto 2rem;
+  padding: 0 1rem;
+  align-items: start;
+}
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .8rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.panel-head h2 {
+  font-family: var(--f-head);
+  font-size: 1.45rem;
+  font-weight: 600;
+  margin: 0;
+}
+.badge {
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: var(--gold-dark);
+  background: var(--gold-soft);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: .18rem .55rem;
+}
+
+/* scripture */
+.scripture { position: sticky; top: 76px; }
+.verses {
+  padding: .6rem .4rem 1rem;
+  max-height: calc(100vh - 190px);
+  overflow-y: auto;
+}
+.verse {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: var(--f-body);
+  font-size: .95rem;
+  line-height: 1.6;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  padding: .3rem .6rem;
+  cursor: pointer;
+}
+.verse:hover { background: var(--gold-soft); }
+.verse.active {
+  background: var(--gold-soft);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+.verse .vn {
+  font-weight: 700;
+  font-size: .78rem;
+  color: var(--gold-dark);
+  margin-right: .4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* commentary columns */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.ccard {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  min-width: 0;
+}
+.ccard-head {
+  padding: .8rem 1rem .7rem;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(to bottom, #FFFDF9, #FBF7EF);
+}
+.ccard-head h3 {
+  font-family: var(--f-head);
+  font-size: 1.22rem;
+  font-weight: 600;
+  margin: 0 0 .1rem;
+}
+.ccard-head .author { font-size: .8rem; color: var(--muted); }
+.ccard-head .read-full {
+  display: inline-block;
+  margin-top: .45rem;
+  font-size: .82rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--gold-dark);
+}
+.ccard-head .read-full:hover { text-decoration: underline; }
+.ccard-body { padding: .7rem .9rem 1rem; }
+.entry + .entry {
+  margin-top: .85rem;
+  padding-top: .85rem;
+  border-top: 1px dashed var(--line);
+}
+.vlabel {
+  display: inline-block;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  background: var(--gold-soft);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: .12rem .55rem;
+  margin-bottom: .45rem;
+  cursor: pointer;
+}
+.entry p { margin: 0 0 .6rem; font-size: .93rem; }
+.entry p:last-child { margin-bottom: 0; }
+.empty { font-size: .9rem; color: var(--muted); font-style: italic; padding: .4rem 0; }
+.loading { color: var(--muted); font-size: .9rem; padding: .4rem 0; }
+
+/* ---------- footer ---------- */
+.foot {
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+  padding: 1.2rem 1rem 1.6rem;
+  text-align: center;
+  font-size: .85rem;
+  color: var(--muted);
+}
+.foot p { margin: .25rem 0; }
+.foot .fine { font-size: .78rem; opacity: .85; }
+.foot code {
+  background: var(--gold-soft);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: .05rem .35rem;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .scripture { position: static; }
+  .verses { max-height: 46vh; }
+  .controls { position: static; }
+  .field { min-width: calc(50% - .5rem); flex: 1 1 40%; }
+}
+</style>
+</head>
+<body>
+
+<header class="head">
+  <a class="brand" href="https://www.thechristianlibrary.in/">The Christian Library</a>
+  <h1>Commentary Compare</h1>
+  <p class="tagline">Read several classic commentaries on the same passage — side by side, verse by verse.</p>
+</header>
+
+<div class="controls" id="controls">
+  <div class="field">
+    <label for="book">Book</label>
+    <select id="book" aria-label="Choose a book of the Bible"></select>
+  </div>
+  <div class="field">
+    <label for="chapter">Chapter</label>
+    <select id="chapter" aria-label="Choose a chapter"></select>
+  </div>
+  <div class="field">
+    <label for="verse">Verse focus</label>
+    <select id="verse" aria-label="Focus on one verse">
+      <option value="">Whole chapter</option>
+    </select>
+  </div>
+  <button class="btn btn-ghost" id="permalink" type="button">Copy link</button>
+</div>
+
+<div class="chips" id="chips" role="group" aria-label="Choose which commentaries to show"></div>
+
+<p class="status" id="status" role="status"></p>
+
+<div class="layout">
+  <aside class="panel scripture">
+    <div class="panel-head">
+      <h2 id="passage-title">Loading…</h2>
+      <span class="badge" title="King James Version">KJV</span>
+    </div>
+    <div id="verses" class="verses"></div>
+  </aside>
+
+  <section class="columns" id="columns" aria-label="Commentary entries"></section>
+</div>
+
+<footer class="foot">
+  <p>Scripture: King James Version (public domain) · Commentary texts: public-domain editions,
+     sourced from <a href="https://biblehub.com" rel="noopener">biblehub.com</a> ·
+     <a href="https://www.thechristianlibrary.in/">The Christian Library</a></p>
+  <p class="fine">Open a book's full PDF/EPUB from its card in the library.
+     To add any book or chapter, run <code>tools/scrape.py</code> and upload the new
+     <code>data-*.json</code> file — see the setup guide.</p>
+</footer>
+
+<script>
+"use strict";
+
+/* ---------------- commentary registry (edit names/links here) ---------------- */
+const COMMENTARIES = [
+  { id: "gill", name: "John Gill's Exposition", author: "John Gill · 1697–1771",
+    post: "https://www.thechristianlibrary.in/2026/11/john-gill.html" },
+  { id: "poole", name: "Matthew Poole's Commentary", author: "Matthew Poole · 1624–1679",
+    post: "https://www.thechristianlibrary.in/2026/11/matthew-poole.html" },
+  { id: "mhc", name: "Matthew Henry (Concise)", author: "Matthew Henry · 1662–1714",
+    post: "https://www.thechristianlibrary.in/2026/11/matthew-henry-commentaries.html" },
+  { id: "calvin", name: "Calvin's Commentaries", author: "John Calvin · 1509–1564",
+    post: "https://www.thechristianlibrary.in/2026/11/john-calvin-commentaries.html" },
+  { id: "bengel", name: "Gnomon of the New Testament", author: "J. A. Bengel · 1687–1752",
+    post: "https://www.thechristianlibrary.in/2026/11/johann-apbrecht-bengel.html" },
+  { id: "lightfoot", name: "Lightfoot's New Testament Commentary", author: "John Lightfoot · 1602–1675",
+    post: "https://www.thechristianlibrary.in/2026/11/drlightfoots-commentary-on-new.html" },
+  { id: "expositors", name: "The Expositor's Bible", author: "Various authors · 19th century",
+    post: "https://www.thechristianlibrary.in/2026/12/the-expositors-bible-new-testament-free.html" },
+  { id: "trapp", name: "John Trapp Commentary", author: "John Trapp · 1601–1666",
+    post: "https://www.thechristianlibrary.in/2026/11/john-trapp-commentaries.html" }
+];
+const DEFAULTS = ["gill", "poole", "mhc"];
+
+/* ---------------- book table: [biblehub id, display name, chapters] ---------------- */
+const BOOKS = [
+  ["genesis", "Genesis", 50], ["exodus", "Exodus", 40], ["leviticus", "Leviticus", 27],
+  ["numbers", "Numbers", 36], ["deuteronomy", "Deuteronomy", 34], ["joshua", "Joshua", 24],
+  ["judges", "Judges", 21], ["ruth", "Ruth", 4], ["1_samuel", "1 Samuel", 31],
+  ["2_samuel", "2 Samuel", 24], ["1_kings", "1 Kings", 22], ["2_kings", "2 Kings", 25],
+  ["1_chronicles", "1 Chronicles", 29], ["2_chronicles", "2 Chronicles", 36],
+  ["ezra", "Ezra", 10], ["nehemiah", "Nehemiah", 13], ["esther", "Esther", 10],
+  ["job", "Job", 42], ["psalms", "Psalms", 150], ["proverbs", "Proverbs", 31],
+  ["ecclesiastes", "Ecclesiastes", 12], ["song_of_solomon", "Song of Solomon", 8],
+  ["isaiah", "Isaiah", 66], ["jeremiah", "Jeremiah", 52], ["lamentations", "Lamentations", 5],
+  ["ezekiel", "Ezekiel", 48], ["daniel", "Daniel", 12], ["hosea", "Hosea", 14],
+  ["joel", "Joel", 3], ["amos", "Amos", 9], ["obadiah", "Obadiah", 1], ["jonah", "Jonah", 4],
+  ["micah", "Micah", 7], ["nahum", "Nahum", 3], ["habakkuk", "Habakkuk", 3],
+  ["zephaniah", "Zephaniah", 3], ["haggai", "Haggai", 2], ["zechariah", "Zechariah", 14],
+  ["malachi", "Malachi", 4], ["matthew", "Matthew", 28], ["mark", "Mark", 16],
+  ["luke", "Luke", 24], ["john", "John", 21], ["acts", "Acts", 28], ["romans", "Romans", 16],
+  ["1_corinthians", "1 Corinthians", 16], ["2_corinthians", "2 Corinthians", 13],
+  ["galatians", "Galatians", 6], ["ephesians", "Ephesians", 6], ["philippians", "Philippians", 4],
+  ["colossians", "Colossians", 4], ["1_thessalonians", "1 Thessalonians", 5],
+  ["2_thessalonians", "2 Thessalonians", 3], ["1_timothy", "1 Timothy", 6],
+  ["2_timothy", "2 Timothy", 4], ["titus", "Titus", 3], ["philemon", "Philemon", 1],
+  ["hebrews", "Hebrews", 13], ["james", "James", 5], ["1_peter", "1 Peter", 5],
+  ["2_peter", "2 Peter", 3], ["1_john", "1 John", 5], ["2_john", "2 John", 1],
+  ["3_john", "3 John", 1], ["jude", "Jude", 1], ["revelation", "Revelation", 22]
+];
+
+const state = {
+  book: "john",
+  chapter: 3,
+  verse: null,
+  enabled: new Set(),
+  kjv: [],
+  notes: {}
+};
+
+const $ = (sel) => document.querySelector(sel);
+
+async function getJSON(url) {
+  try {
+    const r = await fetch(url, { cache: "force-cache" });
+    if (!r.ok) return null;
+    return await r.json();
+  } catch (e) {
+    return null;
+  }
+}
+
+function bookMeta(id) {
+  return BOOKS.find((b) => b[0] === id) || null;
+}
+
+function chapterLen() {
+  if (state.kjv.length) return state.kjv.length;
+  let max = 0;
+  for (const data of Object.values(state.notes)) {
+    if (!data) continue;
+    for (const key of Object.keys(data)) {
+      const m = key.match(/^\d+:(\d+)$/);
+      if (m) max = Math.max(max, parseInt(m[1], 10));
+    }
+  }
+  return max;
+}
+
+/* ---------------- deep links: #john/3/16 ---------------- */
+function readHash() {
+  const out = {};
+  const h = location.hash.replace(/^#/, "");
+  if (!h) return out;
+  const [b, c, v] = h.split("/");
+  const meta = bookMeta(b);
+  if (!meta) return out;
+  out.book = b;
+  const cn = parseInt(c, 10);
+  if (cn >= 1 && cn <= meta[2]) out.chapter = cn;
+  const vn = parseInt(v, 10);
+  if (vn >= 1) out.verse = vn;
+  return out;
+}
+
+function applyHashState() {
+  const t = readHash();
+  if (!t.book) return;
+  const changed =
+    t.book !== state.book ||
+    (t.chapter != null && t.chapter !== state.chapter) ||
+    (t.verse || null) !== (state.verse || null);
+  if (!changed) return;
+  state.book = t.book;
+  if (t.chapter != null) state.chapter = t.chapter;
+  state.verse = t.verse || null;
+  fillBookSelect();
+  fillChapterSelect();
+  loadPassage();
+}
+
+function updateHash() {
+  let h = "#" + state.book + "/" + state.chapter;
+  if (state.verse) h += "/" + state.verse;
+  history.replaceState(null, "", h);
+}
+
+/* ---------------- data loading ----------------
+   Passage file: data-{book}-{chapter}.json = { kjv:[…], notes:{id:{…}} }
+   If the file doesn't exist yet, KJV falls back to bible-api.com live. */
+async function loadPassageData(book, chapter) {
+  const file = await getJSON("data-" + book + "-" + chapter + ".json");
+  if (file && Array.isArray(file.kjv) && file.kjv.length) {
+    return { kjv: file.kjv, notes: file.notes || {} };
+  }
+  let kjv = [];
+  try {
+    const cached = sessionStorage.getItem("kjv:" + book + ":" + chapter);
+    if (cached) kjv = JSON.parse(cached);
+  } catch (e) { /* ignore */ }
+  if (!kjv.length) {
+    const q = book.replace(/_/g, " ") + " " + chapter;
+    const remote = await getJSON(
+      "https://bible-api.com/" + encodeURIComponent(q) + "?translation=kjv"
+    );
+    if (remote && Array.isArray(remote.verses)) {
+      kjv = remote.verses.map((v) => ({ verse: v.verse, text: String(v.text || "").trim() }));
+      try { sessionStorage.setItem("kjv:" + book + ":" + chapter, JSON.stringify(kjv)); } catch (e) { /* ignore */ }
+    }
+  }
+  return { kjv: kjv, notes: {} };
+}
+
+/* turn {"3:16":"…"} into ordered blocks with verse spans */
+function entriesFor(data, len) {
+  if (!data) return [];
+  const rows = [];
+  const seen = new Set();
+  for (const key of Object.keys(data)) {
+    const m = key.match(/^\d+:(\d+)$/);
+    if (!m) continue;
+    const v = parseInt(m[1], 10);
+    if (seen.has(v)) continue;
+    seen.add(v);
+    rows.push({ v: v, text: data[key] });
+  }
+  rows.sort((a, b) => a.v - b.v);
+  return rows.map((r, i) => ({
+    start: r.v,
+    end: i + 1 < rows.length ? rows[i + 1].v - 1 : (len || r.v),
+    text: r.text
+  }));
+}
+
+function entryLabel(e, len) {
+  if (e.start === 1 && len && e.end >= len) return "Whole chapter";
+  if (e.start === e.end) return "v. " + e.start;
+  return "vv. " + e.start + "\u2013" + e.end;
+}
+
+/* ---------------- persistence ---------------- */
+function saveEnabled() {
+  try { localStorage.setItem("cc-enabled", JSON.stringify([...state.enabled])); } catch (e) { /* ignore */ }
+}
+
+function restoreEnabled() {
+  const ids = COMMENTARIES.map((c) => c.id);
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem("cc-enabled")); } catch (e) { /* ignore */ }
+  const list = Array.isArray(saved) && saved.length
+    ? saved.filter((id) => ids.includes(id))
+    : DEFAULTS.filter((id) => ids.includes(id));
+  state.enabled = new Set(list.length ? list : ids.slice(0, 3));
+}
+
+/* ---------------- rendering ---------------- */
+function setStatus(msg) { $("#status").textContent = msg || ""; }
+
+function fillBookSelect() {
+  const sel = $("#book");
+  sel.innerHTML = "";
+  for (const [id, name] of BOOKS) {
+    const o = document.createElement("option");
+    o.value = id;
+    o.textContent = name;
+    sel.appendChild(o);
+  }
+  sel.value = state.book;
+}
+
+function fillChapterSelect() {
+  const meta = bookMeta(state.book);
+  const total = meta ? meta[2] : 1;
+  const sel = $("#chapter");
+  sel.innerHTML = "";
+  for (let i = 1; i <= total; i++) {
+    const o = document.createElement("option");
+    o.value = String(i);
+    o.textContent = String(i);
+    sel.appendChild(o);
+  }
+  if (state.chapter > total) state.chapter = 1;
+  sel.value = String(state.chapter);
+}
+
+function fillVerseSelect() {
+  const sel = $("#verse");
+  sel.innerHTML = '<option value="">Whole chapter</option>';
+  for (const v of state.kjv) {
+    const o = document.createElement("option");
+    o.value = String(v.verse);
+    o.textContent = "Verse " + v.verse;
+    sel.appendChild(o);
+  }
+  sel.value = state.verse ? String(state.verse) : "";
+}
+
+function renderChips() {
+  const box = $("#chips");
+  box.innerHTML = "";
+  for (const c of COMMENTARIES) {
+    const has = !!state.notes[c.id];
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (has ? "" : " no-data");
+    b.setAttribute("aria-pressed", state.enabled.has(c.id) ? "true" : "false");
+    b.textContent = c.name;
+    b.title = has
+      ? c.author + " — click to show/hide"
+      : c.author + " — no text for this passage yet";
+    b.addEventListener("click", () => {
+      if (state.enabled.has(c.id)) state.enabled.delete(c.id);
+      else state.enabled.add(c.id);
+      saveEnabled();
+      renderChips();
+      renderColumns();
+      updateStatus();
+    });
+    box.appendChild(b);
+  }
+}
+
+function renderVerses(scrollToActive) {
+  const box = $("#verses");
+  box.innerHTML = "";
+  if (!state.kjv.length) {
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = "Verse text is unavailable for this passage right now. Commentary notes below still work.";
+    box.appendChild(p);
+    return;
+  }
+  for (const v of state.kjv) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "verse" + (state.verse === v.verse ? " active" : "");
+    const n = document.createElement("span");
+    n.className = "vn";
+    n.textContent = v.verse;
+    b.appendChild(n);
+    b.appendChild(document.createTextNode(v.text));
+    b.addEventListener("click", () => {
+      setVerse(state.verse === v.verse ? null : v.verse);
+    });
+    box.appendChild(b);
+  }
+  if (scrollToActive && state.verse) {
+    const active = box.querySelector(".verse.active");
+    if (active) active.scrollIntoView({ block: "center" });
+  }
+}
+
+function renderColumns() {
+  const cols = $("#columns");
+  cols.innerHTML = "";
+  const list = COMMENTARIES.filter((c) => state.enabled.has(c.id));
+  if (!list.length) {
+    const p = document.createElement("p");
+    p.className = "loading";
+    p.textContent = "Choose one or more commentaries above to compare.";
+    cols.appendChild(p);
+    return;
+  }
+  const len = chapterLen();
+
+  for (const c of list) {
+    const card = document.createElement("article");
+    card.className = "ccard";
+
+    const head = document.createElement("div");
+    head.className = "ccard-head";
+    const h3 = document.createElement("h3");
+    h3.textContent = c.name;
+    const author = document.createElement("div");
+    author.className = "author";
+    author.textContent = c.author;
+    const link = document.createElement("a");
+    link.className = "read-full";
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.href = c.post ||
+      "https://www.thechristianlibrary.in/search/label/Bible%20Commentaries";
+    link.textContent = "Read full commentary \u2192";
+    head.append(h3, author, link);
+    card.appendChild(head);
+
+    const body = document.createElement("div");
+    body.className = "ccard-body";
+
+    const data = state.notes[c.id];
+    if (!data) {
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = "No text yet for this passage. Run tools/scrape.py, then upload the new data file.";
+      body.appendChild(p);
+    } else {
+      const entries = entriesFor(data, len);
+      const shown = state.verse == null
+        ? entries
+        : entries.filter((e) => state.verse >= e.start && state.verse <= e.end);
+      if (!shown.length) {
+        const p = document.createElement("p");
+        p.className = "empty";
+        p.textContent = "No entry for v." + state.verse + " in this work.";
+        body.appendChild(p);
+      }
+      for (const e of shown) {
+        const wrap = document.createElement("div");
+        wrap.className = "entry";
+        const label = document.createElement("button");
+        label.type = "button";
+        label.className = "vlabel";
+        label.textContent = entryLabel(e, len);
+        label.title = "Focus on verse " + e.start;
+        label.addEventListener("click", () => setVerse(e.start));
+        wrap.appendChild(label);
+        for (const para of String(e.text).split(/\n+/)) {
+          const t = para.trim();
+          if (!t) continue;
+          const p = document.createElement("p");
+          p.textContent = t;
+          wrap.appendChild(p);
+        }
+        body.appendChild(wrap);
+      }
+    }
+    card.appendChild(body);
+    cols.appendChild(card);
+  }
+}
+
+function updateStatus() {
+  const meta = bookMeta(state.book);
+  const total = COMMENTARIES.length;
+  const available = COMMENTARIES.filter((c) => state.notes[c.id]).length;
+  const on = COMMENTARIES.filter((c) => state.enabled.has(c.id)).length;
+  setStatus(
+    (meta ? meta[1] : state.book) + " " + state.chapter +
+    " \u00b7 showing " + on + " of " + total + " commentaries" +
+    " \u00b7 text available for " + available + " on this passage"
+  );
+}
+
+/* ---------------- passage lifecycle ---------------- */
+async function loadPassage() {
+  fillChapterSelect();
+  $("#book").value = state.book;
+  $("#passage-title").textContent =
+    (bookMeta(state.book) || [null, state.book])[1] + " " + state.chapter;
+  setStatus("Loading passage\u2026");
+  $("#verses").innerHTML = "";
+  $("#columns").innerHTML = '<p class="loading">Loading commentaries\u2026</p>';
+
+  const { kjv, notes } = await loadPassageData(state.book, state.chapter);
+  state.kjv = kjv;
+  state.notes = {};
+  for (const c of COMMENTARIES) state.notes[c.id] = notes[c.id] || null;
+  if (state.verse && state.verse > kjv.length) state.verse = null;
+
+  fillVerseSelect();
+  renderChips();
+  renderVerses(true);
+  renderColumns();
+  updateHash();
+  updateStatus();
+}
+
+function setVerse(v) {
+  state.verse = v;
+  const sel = $("#verse");
+  if (sel) sel.value = v ? String(v) : "";
+  renderVerses(true);
+  renderColumns();
+  updateHash();
+}
+
+function flash(msg) {
+  const el = $("#permalink");
+  const old = el.textContent;
+  el.textContent = msg;
+  setTimeout(() => { el.textContent = old; }, 1600);
+}
+
+/* ---------------- init ---------------- */
+async function init() {
+  const fromHash = readHash();
+  if (fromHash.book) {
+    state.book = fromHash.book;
+    if (fromHash.chapter != null) state.chapter = fromHash.chapter;
+    state.verse = fromHash.verse || null;
+  }
+  fillBookSelect();
+  fillChapterSelect();
+  window.addEventListener("hashchange", applyHashState);
+
+  $("#book").addEventListener("change", (e) => {
+    state.book = e.target.value;
+    state.verse = null;
+    fillChapterSelect();
+    loadPassage();
+  });
+  $("#chapter").addEventListener("change", (e) => {
+    state.chapter = parseInt(e.target.value, 10) || 1;
+    state.verse = null;
+    loadPassage();
+  });
+  $("#verse").addEventListener("change", (e) => {
+    setVerse(e.target.value ? parseInt(e.target.value, 10) : null);
+  });
+  $("#permalink").addEventListener("click", async () => {
+    updateHash();
+    const url = location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      flash("Link copied \u2713");
+    } catch (e) {
+      window.prompt("Copy this link:", url);
+    }
+  });
+
+  restoreEnabled();
+  await loadPassage();
+}
+
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
